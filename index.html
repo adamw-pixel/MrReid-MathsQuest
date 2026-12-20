@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-mode">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mr Reid's Maths Quest RPG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    @keyframes bossShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-boss-shake { animation: bossShake 0.35s ease-in-out; }
+
+    html.dark-mode #q-hint-box,
+    html.dark-mode #q-hint-box * {
+      color: #0c4a6e !important;
+    }
+    html.dark-mode #q-feedback-box {
+      color: #0f172a !important;
+    }
+
+    html.dyslexic-font,
+    html.dyslexic-font body,
+    html.dyslexic-font button,
+    html.dyslexic-font input,
+    html.dyslexic-font select,
+    html.dyslexic-font textarea {
+      font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', Verdana, sans-serif !important;
+      letter-spacing: 0.03em !important;
+      word-spacing: 0.1em !important;
+    }
+
+    html.dyslexic-font #q-prompt,
+    html.dyslexic-font #q-hint-box,
+    html.dyslexic-font #q-feedback-box {
+      line-height: 1.75 !important;
+    }
+
+    html:not(.dark-mode) body {
+      background-color: #f3ead2 !important;
+      color: #23272f !important;
+    }
+
+    html:not(.dark-mode) header {
+      background-color: rgba(250, 244, 228, 0.94) !important;
+      border-color: #d9ccb0 !important;
+    }
+
+    html:not(.dark-mode) .bg-white,
+    html:not(.dark-mode) .glass-panel {
+      background-color: #faf4e4 !important;
+      border-color: #d9ccb0 !important;
+    }
+
+    html:not(.dark-mode) .bg-slate-50,
+    html:not(.dark-mode) .bg-slate-100 {
+      background-color: #efe4c8 !important;
+      border-color: #d4c5a3 !important;
+    }
+
+    html:not(.dark-mode) .bg-slate-200 {
+      background-color: #e4d6b5 !important;
+      color: #23272f !important;
+    }
+    html:not(.dark-mode) .hover\:bg-slate-200:hover,
+    html:not(.dark-mode) .hover\:bg-slate-300:hover {
+      background-color: #d7c59e !important;
+    }
+
+    html:not(.dark-mode) .text-slate-900,
+    html:not(.dark-mode) .text-slate-800 {
+      color: #23272f !important;
+    }
+    html:not(.dark-mode) .text-slate-700,
+    html:not(.dark-mode) .text-slate-600 {
+      color: #3f4550 !important;
+    }
+    html:not(.dark-mode) .text-slate-500 {
+      color: #59606d !important;
+    }
+
+    html:not(.dark-mode) .border-slate-200,
+    html:not(.dark-mode) .border-slate-300 {
+      border-color: #d4c5a3 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+
+  <!-- TOAST BANNER -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-slate-900 px-4 py-3 text-xs font-black text-white shadow-2xl ring-1 ring-teal-400"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <span id="app-year-badge" class="rounded-xl bg-teal-600 px-3 py-1 text-xs font-black uppercase tracking-wider text-white shadow-sm">Maths Quest</span>
+        <div>
+          <h1 class="text-base font-black tracking-tight text-slate-900">Mr Reid's Maths Quest RPG</h1>
+          <p id="header-subtitle" class="text-[11px] font-semibold text-slate-500">Practical, Recap, Core &amp; Extended Objectives</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="course-switcher" onchange="switchCourse(this.value)" aria-label="Select Year Group / Course" class="rounded-xl border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-xs font-black text-slate-800 transition hover:border-teal-500 focus:border-teal-500 focus:outline-none">
+          <option value="y5">Year 5</option>
+          <option value="y6">Year 6</option>
+          <option value="y7">Year 7 MYP</option>
+          <option value="y8">Year 8 MYP</option>
+          <option value="y9">Year 9 MYP</option>
+          <option value="igcse">IGCSE</option>
+        </select>
+
+        <span id="trial-status-badge" class="hidden rounded-xl bg-sky-100 px-2.5 py-1.5 text-[11px] font-black text-sky-900 ring-1 ring-sky-300">14-Day Trial: 14d left</span>
+        <button type="button" onclick="openQuestPickerModal()" class="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-black text-white shadow-sm transition hover:bg-indigo-500">🎯 Choose Quests</button>
+        <button type="button" onclick="openArmouryModal()" class="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-black text-white shadow-sm transition hover:bg-amber-600">🛡️ Armoury (<span id="nav-gold-count">0</span>)</button>
+        <button type="button" id="mistakes-nav-btn" onclick="openMistakeModal()" class="rounded-xl bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:bg-slate-300">Mistakes (0)</button>
+        <button type="button" onclick="openParentPortal()" class="rounded-xl bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:bg-slate-300">📋 Report / License</button>
+        <button type="button" id="sound-toggle-btn" onclick="toggleSound()" class="rounded-xl bg-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition hover:bg-slate-300">🔊 SFX On</button>
+        <button type="button" id="font-toggle-btn" onclick="toggleDyslexicFont()" class="rounded-xl bg-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition hover:bg-slate-300">Aa Dyslexic Font</button>
+        <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" class="rounded-xl bg-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition hover:bg-slate-300">☀️ Light</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6">
+
+    <!-- HERO & RADAR OVERVIEW -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="glass-panel flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <div id="hero-avatar-box" class="flex h-52 w-40 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-slate-100 p-1 shadow-lg"></div>
+          <div class="min-w-0 flex-1 space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="hero-rank-badge" class="rounded-full bg-teal-100 px-3 py-0.5 text-xs font-black text-teal-900">Stage 1 • Initiate</span>
+              <span id="hero-level-badge" class="rounded-full bg-indigo-100 px-3 py-0.5 text-xs font-black text-indigo-900">⚡ Lv. 1</span>
+              <span id="hero-gold-badge" class="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-black text-amber-900">🪙 0 Gold</span>
+              <span id="hero-prestige-badge" class="hidden rounded-full bg-fuchsia-100 px-3 py-0.5 text-xs font-black text-fuchsia-900">⭐ 0 Prestige</span>
+              <span id="hero-custom-title-badge" class="hidden rounded-full bg-purple-100 px-3 py-0.5 text-xs font-black text-purple-900"></span>
+            </div>
+            <h2 id="hero-class-name" class="text-xl font-black text-slate-900">Arcane Wizard — The Apprentice</h2>
+            <div class="flex flex-wrap items-center gap-4 text-xs font-extrabold text-slate-600">
+              <span id="hero-grade-display">Mastery: 0%</span>
+              <span id="hero-power-display">0 / 0 pts</span>
+              <span id="streak-banner">Best Streak: 0</span>
+            </div>
+            <div id="hero-inventory-row" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="space-y-1 pt-1">
+              <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                <span>Hero Experience</span>
+                <span id="hero-xp-text">0 / 100 XP</span>
+              </div>
+              <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                <div id="hero-xp-bar" class="h-full bg-gradient-to-r from-teal-500 to-indigo-500 transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+            <p id="hero-evolution-hint" class="text-xs text-slate-600">🎯 Select your learning objectives to begin your quest!</p>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-2.5 border-t border-slate-200 pt-4">
+          <button type="button" onclick="startFiveADay()" class="rounded-xl bg-teal-600 px-4 py-2 text-xs font-black text-white shadow-sm transition hover:bg-teal-500">🌟 Start 5-a-Day</button>
+          <button type="button" onclick="openSprintSetup()" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-black text-white shadow-sm transition hover:bg-indigo-500">⏱️ Timed Sprint</button>
+          <button type="button" id="export-save-btn" class="rounded-xl bg-slate-200 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-300">📤 Export Save</button>
+          <button type="button" id="import-save-btn" class="rounded-xl bg-slate-200 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-300">📥 Import Save</button>
+          <button type="button" id="reset-progress-btn" onclick="handleResetClick()" class="ml-auto rounded-xl bg-rose-100 px-3 py-2 text-xs font-bold text-rose-800 hover:bg-rose-200">Reset Progress</button>
+        </div>
+      </div>
+
+      <div class="glass-panel flex flex-col items-center justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5">
+        <div class="flex w-full items-center justify-between">
+          <h3 class="text-sm font-black uppercase tracking-wider text-slate-700">Strand Mastery Radar</h3>
+          <span class="text-[11px] font-bold text-slate-500">Teal = Active • Gold = Peak</span>
+        </div>
+        <div id="radar-box" class="my-2 flex w-full items-center justify-center"></div>
+        <div id="domain-summary-cards" class="grid w-full grid-cols-4 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- UNIT GUARDIAN BOSSES + WEEKLY BOSS -->
+    <section class="glass-panel space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">⚔️ Unit / Grade Guardian Bosses &amp; Weekly Challenge</h2>
+          <p class="text-xs text-slate-600">Master all active objectives in a unit or grade (10/10) to unlock its 15-question Guardian Boss. Beat a boss once to unlock Mythic Flawless Rematches (★)!</p>
+        </div>
+        <span id="unit-bosses-summary" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-900">👑 Guardians</span>
+      </div>
+      <div id="weekly-boss-banner"></div>
+      <div id="unit-bosses-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- FILTER & SEARCH CONTROLS -->
+    <section class="glass-panel space-y-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="dom-tab-All" onclick="setDomain('All')" class="dom-btn rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-black text-white shadow-sm">All Strands</button>
+          <button type="button" id="dom-tab-Number" onclick="setDomain('Number')" class="dom-btn rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200">Number</button>
+          <button type="button" id="dom-tab-Algebra" onclick="setDomain('Algebra')" class="dom-btn rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200">Algebra</button>
+          <button type="button" id="dom-tab-Shape" onclick="setDomain('Shape')" class="dom-btn rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200">Shape</button>
+          <button type="button" id="dom-tab-Data" onclick="setDomain('Data')" class="dom-btn rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200">Data</button>
+        </div>
+
+        <div id="tier-filter-bar" class="flex flex-wrap items-center gap-1 rounded-2xl bg-slate-100 p-1">
+          <button type="button" id="tier-btn-all" onclick="setTierFilter('all')" class="rounded-xl bg-teal-600 px-2.5 py-1.5 text-xs font-black text-white shadow-sm">All Active</button>
+          <button type="button" id="tier-btn-practical" onclick="setTierFilter('practical')" class="rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">🛠️ Practical</button>
+          <button type="button" id="tier-btn-recap" onclick="setTierFilter('recap')" class="rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">🔄 Recap</button>
+          <button type="button" id="tier-btn-core" onclick="setTierFilter('core')" class="rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">📘 Core</button>
+          <button type="button" id="tier-btn-extension" onclick="setTierFilter('extension')" class="rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200">✨ Extended</button>
+        </div>
+      </div>
+
+      <div id="unit-filter-row" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <input type="text" id="search-box" oninput="renderQuests()" placeholder="Search grades, units, topics, or learning objectives..." class="min-w-[220px] flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-900 focus:border-teal-500 focus:outline-none" />
+        <select id="sort-select" onchange="renderQuests()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800">
+          <option value="grade">Sort: Unit / Grade Order</option>
+          <option value="lowest">Sort: Lowest Mastery</option>
+          <option value="decayed">Sort: Most Rusty</option>
+        </select>
+        <button type="button" id="repair-filter-btn" onclick="toggleRepairFilter()" class="rounded-xl bg-orange-100 px-3 py-2 text-xs font-extrabold text-orange-900 hover:bg-orange-200">🛠️ Rusty Only</button>
+      </div>
+    </section>
+
+    <!-- LEARNING OBJECTIVES GRID -->
+    <section id="quests-container" class="space-y-6"></section>
+
+    <!-- MENTAL ARITHMETIC ARENA -->
+    <section id="mental-arena-section" class="glass-panel space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">⚡ Mental Arithmetic Speed Arena</h2>
+          <p class="text-xs text-slate-600">Score 25+ in 2 minutes to earn Gold Badges and unlock Chronos, The Lightning Calculator.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="mental-gold-summary" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-900">🏆 0 / 46 Gold Badges</span>
+          <button type="button" id="mental-all-best-badge" onclick="startMentalTrial('all', 'all')" class="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-black text-white shadow-sm transition hover:bg-indigo-500">⚡ Mixed Best: 0</button>
+        </div>
+      </div>
+
+      <div id="mental-boss-banner"></div>
+
+      <div class="flex flex-wrap items-center gap-1.5 rounded-2xl bg-slate-100 p-1.5">
+        <button type="button" id="mental-tab-add" onclick="setMentalOp('add')" class="mental-op-btn rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-black text-white shadow-sm transition sm:text-sm">➕ Addition</button>
+        <button type="button" id="mental-tab-sub" onclick="setMentalOp('sub')" class="mental-op-btn rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 hover:text-slate-900 transition sm:text-sm">➖ Subtraction</button>
+        <button type="button" id="mental-tab-mul" onclick="setMentalOp('mul')" class="mental-op-btn rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 hover:text-slate-900 transition sm:text-sm">✖️ Times Tables</button>
+        <button type="button" id="mental-tab-div" onclick="setMentalOp('div')" class="mental-op-btn rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 hover:text-slate-900 transition sm:text-sm">➗ Division</button>
+      </div>
+
+      <div id="mental-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: HERO PICKER -->
+  <div id="hero-picker-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">⚔️ Choose Your Hero Class</h2>
+          <p class="text-xs text-slate-600">Your hero evolves through 5 visual stages as you master learning objectives.</p>
+        </div>
+        <button type="button" id="hero-picker-cancel-btn" onclick="cancelHeroPicker()" class="hidden rounded-xl bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-800">Cancel</button>
+      </div>
+      <div id="hero-picker-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+        <div id="hero-picker-selected-label" class="text-xs font-black text-slate-800"></div>
+        <button type="button" id="confirm-hero-btn" onclick="confirmHeroChoice()" class="rounded-2xl bg-teal-600 px-5 py-2.5 text-xs font-black text-white shadow-md hover:bg-teal-500">Next: Choose Learning Objectives →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: QUEST PICKER -->
+  <div id="quest-picker-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[90vh] w-full max-w-5xl flex-col rounded-3xl bg-white p-6 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">🎯 Select Active Learning Objectives</h2>
+          <p id="quest-picker-sub" class="text-xs text-slate-600">Choose a target tier preset below or toggle individual learning objectives.</p>
+        </div>
+        <div id="quest-picker-presets" class="flex flex-wrap gap-1.5">
+          <button type="button" data-igcse-preset onclick="applyQuestPreset('grades_1_5')" class="hidden rounded-xl bg-emerald-100 px-3 py-1.5 text-xs font-black text-emerald-950 hover:bg-emerald-200">📘 Grades 1–5</button>
+          <button type="button" data-igcse-preset onclick="applyQuestPreset('grades_3_6')" class="hidden rounded-xl bg-sky-100 px-3 py-1.5 text-xs font-black text-sky-950 hover:bg-sky-200">📗 Grades 3–6</button>
+          <button type="button" data-igcse-preset onclick="applyQuestPreset('grades_5_9')" class="hidden rounded-xl bg-purple-100 px-3 py-1.5 text-xs font-black text-purple-950 hover:bg-purple-200">✨ Grades 5–9</button>
+          <button type="button" data-myp-preset onclick="applyQuestPreset('all')" class="rounded-xl bg-teal-600 px-3 py-1.5 text-xs font-black text-white shadow-sm hover:bg-teal-500">✅ Select All</button>
+          <button type="button" data-myp-preset onclick="applyQuestPreset('practical_only')" class="rounded-xl bg-cyan-100 px-3 py-1.5 text-xs font-black text-cyan-950 hover:bg-cyan-200">🛠️ Practical Only</button>
+          <button type="button" data-myp-preset onclick="applyQuestPreset('recap_only')" class="rounded-xl bg-amber-100 px-3 py-1.5 text-xs font-black text-amber-950 hover:bg-amber-200">🔄 Recap Only</button>
+          <button type="button" data-myp-preset onclick="applyQuestPreset('core_only')" class="rounded-xl bg-emerald-100 px-3 py-1.5 text-xs font-black text-emerald-950 hover:bg-emerald-200">📘 Core Only</button>
+          <button type="button" data-myp-preset onclick="applyQuestPreset('extension_only')" class="rounded-xl bg-purple-100 px-3 py-1.5 text-xs font-black text-purple-950 hover:bg-purple-200">✨ Extended Only</button>
+          <button type="button" onclick="applyQuestPreset('none')" class="rounded-xl bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-300">Clear All</button>
+        </div>
+      </div>
+
+      <div id="quest-picker-list" class="my-4 flex-1 space-y-5 overflow-y-auto pr-1"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
+        <span id="quest-picker-count-label" class="text-xs font-black text-slate-700">0 objectives selected</span>
+        <button type="button" onclick="confirmQuestSelection()" class="rounded-2xl bg-teal-600 px-6 py-2.5 text-xs font-black text-white shadow-md hover:bg-teal-500">Save &amp; Start Quest ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ACTIVE QUESTION / SPRINT / 5-A-DAY / BOSS ARENA -->
+  <div id="quest-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-3 sm:p-5 backdrop-blur-sm">
+    <div id="quest-modal-panel" class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-unit-badge" class="rounded-full px-2.5 py-0.5 text-[11px] font-black">Unit 1</span>
+            <span id="q-score-label" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-black text-slate-800">0 / 10</span>
+            <span id="q-streak-pill" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-900">🔥 0</span>
+          </div>
+          <h3 id="q-title" class="mt-1.5 text-base font-black text-slate-900">Objective Title</h3>
+        </div>
+        <button type="button" onclick="closeQuestModal()" class="rounded-xl bg-slate-200 px-3 py-1.5 text-xs font-black text-slate-800 hover:bg-slate-300">✕ Close</button>
+      </div>
+
+      <div id="sprint-live-bar" class="hidden items-center justify-between rounded-2xl bg-indigo-50 px-4 py-2 text-xs font-black text-indigo-950 ring-1 ring-indigo-300">
+        <span id="sprint-timer-display">02:00</span>
+        <span id="sprint-score-display">Score: 0</span>
+      </div>
+      <div id="five-a-day-bar" class="hidden items-center justify-between rounded-2xl bg-teal-50 px-4 py-2 text-xs font-black text-teal-950 ring-1 ring-teal-300">
+        <span id="five-a-day-progress">🌟 5-a-Day: Question 1 of 5</span>
+      </div>
+      <div id="mental-live-bar" class="hidden flex items-center justify-between rounded-2xl bg-amber-50 px-4 py-2 text-xs font-black text-amber-950 ring-1 ring-amber-300">
+        <span id="mental-timer-display">02:00</span>
+        <span id="mental-score-display">Score: 0 / 25</span>
+        <span id="mental-best-display">Best: 0</span>
+      </div>
+      <div id="boss-live-bar" class="hidden flex items-center justify-between rounded-2xl bg-rose-50 px-4 py-2 text-xs font-black text-rose-950 ring-1 ring-rose-300">
+        <span id="boss-name-display">⚔️ Unit Guardian</span>
+        <span id="boss-hp-display">Boss HP: 15 / 15</span>
+        <span id="boss-timer-pill" class="hidden rounded-lg bg-white px-2 py-0.5 text-rose-900 ring-1 ring-rose-300">⏱️ 00:00</span>
+        <span id="player-hearts-display">❤️❤️</span>
+      </div>
+
+      <div id="q-mastered-banner" class="hidden rounded-2xl bg-amber-100 px-4 py-2 text-center text-xs font-black text-amber-950">🏆 Objective Mastered (10/10)! Keep practicing for extra XP &amp; Gold.</div>
+
+      <div id="q-active-body" class="space-y-4">
+        <!-- LARGE BOSS BATTLE ARENA STAGE (Left Column in Boss Mode) -->
+        <div id="boss-arena-stage" class="hidden relative flex min-h-[21rem] sm:min-h-[28rem] flex-col justify-between overflow-hidden rounded-3xl border border-rose-400/50 bg-gradient-to-b from-slate-900 via-slate-800 to-rose-950/90 p-5 shadow-inner">
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/65 to-transparent"></div>
+
+          <div class="relative z-10 flex items-center justify-between text-xs font-black uppercase tracking-wider text-slate-200">
+            <span id="arena-status-text" class="rounded-full bg-slate-950/70 px-3 py-1 text-amber-300 ring-1 ring-amber-400/40">⚔️ Battle Ready</span>
+            <span id="arena-round-text" class="rounded-full bg-slate-950/70 px-3 py-1 text-rose-300 ring-1 ring-rose-400/40">Guardian Showdown</span>
+          </div>
+
+          <div class="relative z-10 flex flex-1 items-end justify-between gap-3 pt-4">
+            <!-- PLAYER HERO SIDE -->
+            <div id="arena-player-wrap" class="arena-idle flex flex-col items-center gap-2">
+              <div class="w-36 sm:w-44 rounded-full bg-slate-950/80 p-1 ring-1 ring-emerald-400/50">
+                <div id="arena-player-hp-bar" class="h-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <div id="arena-player-avatar" class="flex h-52 w-40 sm:h-72 sm:w-56 items-end justify-center drop-shadow-[0_12px_20px_rgba(16,185,129,0.4)] [&>svg]:h-full [&>svg]:w-auto [&>img]:h-full [&>img]:w-auto [&>img]:object-contain"></div>
+              <span id="arena-player-label" class="rounded-full bg-slate-950/80 px-3.5 py-1 text-xs font-black text-emerald-300 ring-1 ring-emerald-400/30">Hero</span>
+            </div>
+
+            <!-- CENTER VS & FLOATING COMBAT FX -->
+            <div class="relative flex flex-1 items-center justify-center self-center">
+              <span class="rounded-full bg-slate-950/60 px-3 py-1 text-sm font-black tracking-widest text-rose-400 ring-1 ring-rose-400/40">VS</span>
+              <div id="arena-fx-layer" class="pointer-events-none absolute inset-0"></div>
+            </div>
+
+            <!-- BOSS SIDE -->
+            <div id="arena-boss-wrap" class="arena-idle flex flex-col items-center gap-2">
+              <div class="w-36 sm:w-44 rounded-full bg-slate-950/80 p-1 ring-1 ring-rose-400/50">
+                <div id="arena-boss-hp-bar" class="h-2.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <div id="arena-boss-avatar" class="mirror-boss flex h-52 w-40 sm:h-72 sm:w-56 items-end justify-center drop-shadow-[0_12px_22px_rgba(244,63,94,0.48)] [&>svg]:h-full [&>svg]:w-auto [&>img]:h-full [&>img]:w-auto [&>img]:object-contain"></div>
+              <span id="arena-boss-label" class="rounded-full bg-slate-950/80 px-3.5 py-1 text-xs font-black text-rose-300 ring-1 ring-rose-400/30">Boss</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUESTION COLUMN (Right Column in Boss Mode) -->
+        <div id="q-question-column" class="space-y-4">
+          <div id="q-visual-wrapper" class="hidden"><div id="q-visual" class="hidden"></div></div>
+          <div id="q-prompt" class="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-base font-bold leading-relaxed text-slate-900"></div>
+          <div id="q-mc-area" class="hidden grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+          <div id="q-input-area" class="space-y-2">
+            <div class="flex gap-2">
+              <input type="text" id="q-free-input" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();submitFreeAnswer();}" placeholder="Type your answer..." class="flex-1 rounded-2xl border-2 border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-900 focus:border-teal-500 focus:outline-none" />
+              <button type="button" id="q-check-btn" onclick="submitFreeAnswer()" class="rounded-2xl bg-teal-600 px-5 py-2.5 text-xs font-black text-white shadow-sm hover:bg-teal-500">Check ✓</button>
+            </div>
+            <p id="q-format-hint" class="text-[11px] font-semibold text-slate-500"></p>
+          </div>
+          <div id="q-hint-box" style="background-color:#e0f2fe;color:#0c4a6e;border:1px solid #38bdf8;" class="hidden rounded-2xl p-3.5 text-xs"></div>
+          <div id="q-feedback-box" class="hidden"></div>
+        </div>
+      </div>
+
+      <div id="sprint-summary-body" class="hidden space-y-4 py-4 text-center">
+        <div id="sprint-sum-badge" class="text-4xl">⚡</div>
+        <h3 id="sprint-summary-title" class="text-xl font-black text-slate-900">Session Complete!</h3>
+        <p id="sprint-summary-sub" class="text-xs text-slate-600"></p>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-slate-100 p-3"><div class="text-[11px] font-bold text-slate-500">Score</div><div id="sum-score" class="text-lg font-black text-teal-700">0</div></div>
+          <div class="rounded-2xl bg-slate-100 p-3"><div class="text-[11px] font-bold text-slate-500">Accuracy</div><div id="sum-acc" class="text-lg font-black text-indigo-700">0%</div></div>
+          <div class="rounded-2xl bg-slate-100 p-3"><div class="text-[11px] font-bold text-slate-500">Best Streak</div><div id="sum-streak" class="text-lg font-black text-amber-600">0</div></div>
+        </div>
+        <button type="button" onclick="closeQuestModal()" class="rounded-2xl bg-teal-600 px-6 py-2.5 text-xs font-black text-white">Back to Dashboard</button>
+      </div>
+
+      <div id="boss-summary-body" class="hidden space-y-4 py-4 text-center">
+        <div id="boss-sum-icon" class="text-5xl">👑</div>
+        <h3 id="boss-sum-title" class="text-xl font-black text-slate-900">Battle Complete</h3>
+        <p id="boss-sum-sub" class="text-xs text-slate-600"></p>
+        <div id="boss-sum-rewards" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left text-xs space-y-1"></div>
+        <button type="button" onclick="closeQuestModal()" class="rounded-2xl bg-teal-600 px-6 py-2.5 text-xs font-black text-white">Return to Arena</button>
+      </div>
+
+      <div id="q-modal-footer" class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
+        <p id="q-syllabus-foot" class="max-w-md text-[11px] text-slate-500"></p>
+        <div class="flex items-center gap-2">
+          <button type="button" id="q-hint-btn" onclick="revealHint()" style="background-color:#e0f2fe;color:#0369a1;" class="rounded-xl px-3 py-2 text-xs font-black hover:brightness-95">💡 Hint</button>
+          <button type="button" id="q-next-btn" onclick="loadNextQuestion()" class="hidden rounded-xl bg-slate-900 px-4 py-2 text-xs font-black text-white hover:bg-slate-800">Next Question →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ARMOURY -->
+  <div id="armoury-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">🛡️ Hero Armoury &amp; Upgrades</h2>
+          <p class="text-xs text-slate-600">Spend earned Gold on boosts, titles, frames, and hero re-rolls.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="armoury-gold-balance" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-900">🪙 0 Gold</span>
+          <button type="button" onclick="closeArmouryModal()" class="rounded-xl bg-slate-200 px-3 py-1.5 text-xs font-black text-slate-800">✕ Close</button>
+        </div>
+      </div>
+      <div id="armoury-items-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: SPRINT SETUP -->
+  <div id="sprint-setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4 text-center">
+      <h2 class="text-lg font-black text-slate-900">⏱️ Timed Revision Sprint</h2>
+      <p class="text-xs text-slate-600">Answer as many questions as you can from your active learning objectives before time runs out!</p>
+      <div class="grid grid-cols-3 gap-2.5 pt-2">
+        <button type="button" onclick="startSprint(60)" class="rounded-2xl bg-indigo-600 py-3 text-xs font-black text-white hover:bg-indigo-500">1 Min</button>
+        <button type="button" onclick="startSprint(180)" class="rounded-2xl bg-indigo-600 py-3 text-xs font-black text-white hover:bg-indigo-500">3 Mins</button>
+        <button type="button" onclick="startSprint(300)" class="rounded-2xl bg-indigo-600 py-3 text-xs font-black text-white hover:bg-indigo-500">5 Mins</button>
+      </div>
+      <button type="button" onclick="closeSprintSetup()" class="w-full rounded-xl bg-slate-200 py-2 text-xs font-bold text-slate-800">Cancel</button>
+    </div>
+  </div>
+
+  <!-- MODAL 6: MISTAKE LOG -->
+  <div id="mistake-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">📓 Recent Mistakes Log</h2>
+          <p class="text-[11px] text-slate-500">Review worked solutions or practice a new question from the same topic.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="drill-all-mistakes-btn" onclick="startMistakeDrill()" class="hidden rounded-xl bg-teal-600 px-3 py-1.5 text-xs font-black text-white shadow-sm hover:bg-teal-500">🎯 Drill All Mistake Topics</button>
+          <button type="button" onclick="clearMistakes()" class="rounded-xl bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-800 hover:bg-rose-200">Clear Log</button>
+          <button type="button" onclick="closeMistakeModal()" class="rounded-xl bg-slate-200 px-3 py-1.5 text-xs font-black text-slate-800 hover:bg-slate-300">✕ Close</button>
+        </div>
+      </div>
+      <div id="mistake-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: TEACHER / PARENT REPORT & LICENSE -->
+  <div id="parent-portal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h2 class="text-lg font-black text-slate-900">📋 Progress Report &amp; License Activation</h2>
+        <button type="button" onclick="closeParentPortal()" class="rounded-xl bg-slate-200 px-3 py-1.5 text-xs font-black text-slate-800">✕ Close</button>
+      </div>
+      <div id="parent-portal-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- BOSS ARENA CONTROLLER (Callable from app.js) -->
+  <script>
+    window.BossArena = {
+      open({ bossName = 'Guardian Boss', bossAvatarHtml = '👾', playerName = 'Hero', bossHp = 15, bossMaxHp = 15, playerHp = 2, playerMaxHp = 2, mirrorBoss = true }) {
+        const panel = document.getElementById('quest-modal-panel');
+        const stage = document.getElementById('boss-arena-stage');
+        const heroBox = document.getElementById('hero-avatar-box');
+        const playerAvatar = document.getElementById('arena-player-avatar');
+        const bossAvatar = document.getElementById('arena-boss-avatar');
+        const playerLabel = document.getElementById('arena-player-label');
+        const bossLabel = document.getElementById('arena-boss-label');
+        const statusText = document.getElementById('arena-status-text');
+
+        if (panel) panel.classList.add('boss-mode');
+        if (stage) stage.classList.remove('hidden');
+
+        if (playerAvatar && heroBox) {
+          playerAvatar.innerHTML = heroBox.innerHTML || '🧙';
+        }
+        if (bossAvatar) {
+          bossAvatar.innerHTML = bossAvatarHtml;
+          bossAvatar.classList.toggle('mirror-boss', Boolean(mirrorBoss));
+        }
+        if (playerLabel) playerLabel.textContent = playerName;
+        if (bossLabel) bossLabel.textContent = bossName;
+        if (statusText) statusText.textContent = `⚔️ ${playerName} vs ${bossName}`;
+
+        this.updateBars({ bossHp, bossMaxHp, playerHp, playerMaxHp });
+      },
+
+      close() {
+        const panel = document.getElementById('quest-modal-panel');
+        const stage = document.getElementById('boss-arena-stage');
+        const fx = document.getElementById('arena-fx-layer');
+        if (panel) panel.classList.remove('boss-mode');
+        if (stage) stage.classList.add('hidden');
+        if (fx) fx.innerHTML = '';
+      },
+
+      updateBars({ bossHp, bossMaxHp, playerHp, playerMaxHp }) {
+        const bossBar = document.getElementById('arena-boss-hp-bar');
+        const playerBar = document.getElementById('arena-player-hp-bar');
+        if (bossBar && bossMaxHp > 0) {
+          bossBar.style.width = `${Math.max(0, Math.min(100, (bossHp / bossMaxHp) * 100))}%`;
+        }
+        if (playerBar && playerMaxHp > 0) {
+          playerBar.style.width = `${Math.max(0, Math.min(100, (playerHp / playerMaxHp) * 100))}%`;
+        }
+      },
+
+      playPlayerAttack({ damageText = '-1 HP', bossHp, bossMaxHp, playerHp, playerMaxHp } = {}) {
+        const playerWrap = document.getElementById('arena-player-wrap');
+        const bossWrap = document.getElementById('arena-boss-wrap');
+        const panel = document.getElementById('quest-modal-panel');
+        const statusText = document.getElementById('arena-status-text');
+
+        this._replayClass(playerWrap, 'animate-player-lunge', 520);
+        setTimeout(() => {
+          this._replayClass(bossWrap, 'animate-boss-recoil', 540);
+          this._replayClass(panel, 'animate-boss-shake', 460);
+          this._spawnPop(damageText, 'text-amber-300');
+          this.updateBars({ bossHp, bossMaxHp, playerHp, playerMaxHp });
+        }, 150);
+
+        if (statusText) statusText.textContent = `💥 Direct Hit! ${damageText}`;
+      },
+
+      playBossAttack({ damageText = '-1 ❤️', bossHp, bossMaxHp, playerHp, playerMaxHp } = {}) {
+        const bossWrap = document.getElementById('arena-boss-wrap');
+        const playerWrap = document.getElementById('arena-player-wrap');
+        const panel = document.getElementById('quest-modal-panel');
+        const statusText = document.getElementById('arena-status-text');
+
+        this._replayClass(bossWrap, 'animate-boss-lunge', 560);
+        setTimeout(() => {
+          this._replayClass(playerWrap, 'animate-player-flinch', 520);
+          this._replayClass(panel, 'animate-boss-shake', 460);
+          this._spawnPop(damageText, 'text-rose-400');
+          this.updateBars({ bossHp, bossMaxHp, playerHp, playerMaxHp });
+        }, 160);
+
+        if (statusText) statusText.textContent = `🔥 Boss Counterattack! ${damageText}`;
+      },
+
+      _replayClass(el, className, duration) {
+        if (!el) return;
+        el.classList.remove(className);
+        void el.offsetWidth;
+        el.classList.add(className);
+        clearTimeout(el[`_${className}Timer`]);
+        el[`_${className}Timer`] = setTimeout(() => el.classList.remove(className), duration);
+      },
+
+      _spawnPop(text, colorClass) {
+        const layer = document.getElementById('arena-fx-layer');
+        if (!layer) return;
+        const pop = document.createElement('span');
+        pop.className = `arena-dmg-pop ${colorClass}`;
+        pop.textContent = text;
+        layer.appendChild(pop);
+        setTimeout(() => pop.remove(), 900);
+      }
+    };
+  </script>
+
+  <!-- DYNAMIC COURSE LOADER -->
+  <script>
+    function applyDyslexicFont(enabled) {
+      document.documentElement.classList.toggle('dyslexic-font', enabled);
+      const btn = document.getElementById('font-toggle-btn');
+      if (btn) {
+        btn.textContent = enabled ? 'Aa Dyslexic: On' : 'Aa Dyslexic Font';
+        btn.className = enabled
+          ? 'rounded-xl bg-teal-600 px-2.5 py-1.5 text-xs font-black text-white shadow-sm transition hover:bg-teal-500'
+          : 'rounded-xl bg-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition hover:bg-slate-300';
+      }
+    }
+
+    function toggleDyslexicFont() {
+      const next = !document.documentElement.classList.contains('dyslexic-font');
+      localStorage.setItem('mq_dyslexic_font', next ? '1' : '0');
+      applyDyslexicFont(next);
+    }
+
+    applyDyslexicFont(localStorage.getItem('mq_dyslexic_font') === '1');
+
+    function switchCourse(courseId) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('course', courseId);
+      localStorage.setItem('mq_active_course', courseId);
+      window.location.href = url.toString();
+    }
+
+    (async function bootMathsQuest() {
+      const params = new URLSearchParams(window.location.search);
+      const savedCourse = localStorage.getItem('mq_active_course') || 'y9';
+      const rawCourse = (params.get('course') || savedCourse).replace(/[^a-zA-Z0-9/_-]/g, '');
+
+      const switcherEl = document.getElementById('course-switcher');
+      if (switcherEl && [...switcherEl.options].some(o => o.value === rawCourse)) {
+        switcherEl.value = rawCourse;
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = () => resolve(true);
+          s.onerror = () => reject(new Error(`Failed to load: ${src}`));
+          document.body.appendChild(s);
+        });
+      }
+
+      function tryLoadScript(src) {
+        return loadScript(src).catch(() => false);
+      }
+
+      try {
+        await Promise.all([
+          tryLoadScript('bank/bank-helpers.js'),
+          tryLoadScript('bank-helpers.js'),
+          tryLoadScript('bank/unified-number-question-bank.js'),
+          tryLoadScript('unified-number-question-bank.js'),
+          tryLoadScript('bank/unified-algebra-question-bank.js'),
+          tryLoadScript('unified-algebra-question-bank.js'),
+          tryLoadScript('bank/unified-shape-question-bank.js'),
+          tryLoadScript('unified-shape-question-bank.js'),
+          tryLoadScript('bank/unified-data-question-bank.js'),
+          tryLoadScript('unified-data-question-bank.js'),
+          tryLoadScript('bank/practical.js'),
+          tryLoadScript('bank/y4-recap.js'),
+          tryLoadScript('bank/whiterose-y5-y6.js'),
+          tryLoadScript('bank/quests.js'),
+          tryLoadScript('quests.js')
+        ]);
+
+        await tryLoadScript('quest-loader.js');
+
+        let loadedCfg = await tryLoadScript(`courses/${rawCourse}/config.js`);
+        if (!loadedCfg) {
+          loadedCfg = await loadScript(`${rawCourse}/config.js`);
+        }
+
+        const legacyCfg = window.CURRICULUM_CONFIG;
+        const unifiedCfg = window.COURSE_CONFIGS && window.COURSE_CONFIGS[rawCourse];
+        const cfg = unifiedCfg || legacyCfg;
+        if (!cfg) throw new Error(`Missing course configuration for "${rawCourse}".`);
+
+        const filesToLoad = [
+          ...(cfg.bankFiles || []),
+          ...(cfg.mentalFile ? [cfg.mentalFile] : ['bank/mental.js', 'mental-arena.js'])
+        ];
+        await Promise.all(filesToLoad.map(tryLoadScript));
+
+        const bankMap = {};
+        if (window.MASTER_QUESTION_BANK && !Array.isArray(window.MASTER_QUESTION_BANK)) {
+          Object.assign(bankMap, window.MASTER_QUESTION_BANK);
+        }
+        [
+          window.MASTER_QUEST_BANK,
+          window.UNIFIED_NUMBER_BANK,
+          window.UNIFIED_ALGEBRA_BANK,
+          window.UNIFIED_SHAPE_BANK,
+          window.UNIFIED_DATA_BANK,
+          window.UNIFIED_NUMBER_QUESTION_BANK,
+          window.UNIFIED_ALGEBRA_QUESTION_BANK,
+          window.UNIFIED_SHAPE_QUESTION_BANK,
+          window.UNIFIED_DATA_QUESTION_BANK,
+          window.PRACTICAL_QUESTS,
+          window.PRACTICAL_BANK,
+          window.Y4_RECAP_QUESTS,
+          window.WHITEROSE_Y5_Y6_BANK,
+          window.Y4_QUESTS,
+          window.Y5_QUESTS,
+          window.Y6_QUESTS,
+          window.Y7_QUESTS,
+          window.Y8_QUESTS,
+          window.Y9_QUESTS,
+          window.IGCSE_QUESTS,
+          window.QUESTS
+        ].forEach(list => {
+          if (Array.isArray(list)) {
+            list.forEach(q => { if (q && q.id) bankMap[q.id] = q; });
+          } else if (list && typeof list === 'object') {
+            Object.values(list).forEach(q => { if (q && q.id) bankMap[q.id] = q; });
+          }
+        });
+
+        const isGradeBased = rawCourse === 'igcse' || Boolean(cfg.useGrades);
+        const rawEntries = cfg.curriculum || cfg.objectives || [];
+        window.IGCSE_QUESTS = rawEntries.map((entry, idx) => {
+          const id = typeof entry === 'string' ? entry : entry.id;
+          const masterObj = bankMap[id];
+          if (!masterObj) {
+            console.warn(`[MathsQuest] Objective ID not found in bank: "${id}"`);
+            return null;
+          }
+
+          const merged = typeof entry === 'string' ? { ...masterObj } : { ...masterObj, ...entry };
+          const tier = merged.tier || (merged.isExtension ? 'extension' : merged.isPractical ? 'practical' : 'core');
+
+          const gradeMatch = String(merged.grade || merged.unit || '').match(/(?:Grade|Unit)\s*(\d+)/i);
+          const parsedNum = Number(merged.gradeNum || merged.grade || (gradeMatch ? gradeMatch[1] : idx + 1));
+
+          const resolvedUnit = isGradeBased
+            ? (tier === 'practical' ? 'Practical Maths' : `Grade ${parsedNum}`)
+            : (typeof merged.unit === 'string'
+                ? merged.unit
+                : (merged.unitName || (tier === 'practical' ? 'Practical' : `Unit ${parsedNum}`)));
+
+          const rawGenerate = merged.generate.bind(merged);
+          const safeGenerate = typeof pickFresh === 'function'
+            ? () => pickFresh(id, rawGenerate)
+            : rawGenerate;
+
+          const readableTitle = merged.title || merged.name || merged.label || merged.topic || id;
+          const badgeTopic = merged.title
+            ? (merged.topic || resolvedUnit || merged.domain || 'General')
+            : (merged.subtopic || merged.category || resolvedUnit || merged.domain || 'General');
+
+          const isExtOrHigher = Boolean(
+            merged.isExtension ||
+            tier === 'extension' ||
+            tier === 'higher' ||
+            (isGradeBased && parsedNum >= 6)
+          );
+
+          return {
+            ...merged,
+            id,
+            title: readableTitle,
+            topic: badgeTopic,
+            domain: merged.domain || 'Number',
+            syllabus: merged.syllabus || merged.description || merged.summary || `Master ${readableTitle}.`,
+            gradeNum: parsedNum,
+            unit: resolvedUnit,
+            isPractical: Boolean(merged.isPractical || tier === 'practical'),
+            isRecap: Boolean(merged.isRecap || tier === 'recap'),
+            isExtension: isExtOrHigher,
+            tier: isExtOrHigher ? 'higher' : 'foundation',
+            generate: safeGenerate
+          };
+        }).filter(Boolean);
+
+        window.CURRICULUM_CONFIG = {
+          yearBadge: cfg.label || rawCourse.toUpperCase(),
+          subtitle: cfg.subtitle || 'Practical, Recap, Core & Extended Objectives',
+          storageKey: `mq_save_${rawCourse}_v1`,
+          ...cfg
+        };
+
+        const badgeText = cfg.yearBadge || cfg.label || rawCourse.toUpperCase();
+        document.title = `Mr Reid's Maths Quest RPG — ${badgeText}`;
+        const badgeEl = document.getElementById('app-year-badge');
+        if (badgeEl) badgeEl.textContent = badgeText;
+        const subEl = document.getElementById('header-subtitle');
+        if (subEl && cfg.subtitle) subEl.textContent = cfg.subtitle;
+
+        const tierBar = document.getElementById('tier-filter-bar');
+        if (tierBar && isGradeBased) tierBar.classList.add('hidden');
+
+        await loadScript('app.js');
+
+        if (typeof window.initMathsQuestApp === 'function') {
+          window.initMathsQuestApp();
+        }
+      } catch (err) {
+        console.error(err);
+        document.body.innerHTML = `
+          <div class="mx-auto mt-16 max-w-lg rounded-3xl bg-white p-8 text-center shadow-xl">
+            <h1 class="text-xl font-black text-rose-700">⚠️ Course Load Error</h1>
+            <p class="mt-2 text-sm text-slate-700">${err.message}</p>
+            <p class="mt-3 text-xs text-slate-500">Check that <code>courses/${rawCourse}/config.js</code> exists.</p>
+          </div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

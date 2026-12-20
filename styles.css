@@ -1,0 +1,748 @@
+/* ==========================================================================
+   styles.css — Maths Quest RPG (Master Light & Dark Switchable Theme)
+   ========================================================================== */
+
+html {
+  font-size: 18px;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+/* Light Card Panels */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+}
+
+/* ==========================================================================
+   HIGH-CONTRAST QUESTION PROMPT & INLINE SVG FIXES (LIGHT & DARK MODE)
+   ========================================================================== */
+#q-prompt .text-emerald-200,
+#q-prompt .text-emerald-300,
+#q-prompt .text-emerald-400,
+#q-prompt .text-emerald-500,
+#q-prompt .text-green-200,
+#q-prompt .text-green-300,
+#q-prompt .text-green-400,
+#q-prompt .text-green-500,
+#q-prompt .text-teal-200,
+#q-prompt .text-teal-300,
+#q-prompt .text-teal-400,
+#q-prompt .text-teal-500,
+#q-prompt .text-lime-200,
+#q-prompt .text-lime-300,
+#q-prompt .text-lime-400,
+#q-prompt [style*="#6ee7b7"],
+#q-prompt [style*="#34d399"],
+#q-prompt [style*="#10b981"],
+#q-prompt [style*="#5eead4"],
+#q-prompt [style*="#2dd4bf"],
+#q-prompt [style*="#86efac"],
+#q-prompt [style*="#4ade80"],
+#q-prompt [style*="lightgreen"] {
+  color: #065f46 !important;
+  font-weight: 800;
+}
+
+html.dark-mode #q-prompt .text-emerald-200,
+html.dark-mode #q-prompt .text-emerald-300,
+html.dark-mode #q-prompt .text-emerald-400,
+html.dark-mode #q-prompt .text-emerald-500,
+html.dark-mode #q-prompt .text-emerald-600,
+html.dark-mode #q-prompt .text-emerald-700,
+html.dark-mode #q-prompt .text-emerald-800,
+html.dark-mode #q-prompt .text-green-300,
+html.dark-mode #q-prompt .text-green-400,
+html.dark-mode #q-prompt .text-green-500,
+html.dark-mode #q-prompt .text-teal-300,
+html.dark-mode #q-prompt .text-teal-400,
+html.dark-mode #q-prompt .text-teal-500,
+html.dark-mode #q-prompt .text-teal-700,
+html.dark-mode #q-prompt [style*="#6ee7b7"],
+html.dark-mode #q-prompt [style*="#34d399"],
+html.dark-mode #q-prompt [style*="#10b981"],
+html.dark-mode #q-prompt [style*="#065f46"],
+html.dark-mode #q-prompt [style*="#047857"],
+html.dark-mode #q-prompt [style*="#5eead4"],
+html.dark-mode #q-prompt [style*="#2dd4bf"],
+html.dark-mode #q-prompt [style*="lightgreen"] {
+  color: #34d399 !important;
+  font-weight: 800;
+}
+
+/* Inline SVG readability in Light Mode */
+#q-visual svg text[fill="#e2e8f0"],
+#q-visual svg text[fill="#cbd5e1"],
+#q-visual svg text[fill="#f8fafc"],
+#q-visual svg text[fill="#ffffff"],
+#q-visual svg text[fill="white"],
+#svg-zoom-stage svg text[fill="#e2e8f0"],
+#svg-zoom-stage svg text[fill="#cbd5e1"],
+#svg-zoom-stage svg text[fill="#f8fafc"],
+#svg-zoom-stage svg text[fill="#ffffff"],
+#svg-zoom-stage svg text[fill="white"] {
+  fill: #0f172a !important;
+}
+
+#q-visual svg text[fill="#94a3b8"],
+#svg-zoom-stage svg text[fill="#94a3b8"] {
+  fill: #334155 !important;
+}
+
+#q-visual svg text[fill="#6ee7b7"],
+#q-visual svg text[fill="#34d399"],
+#q-visual svg text[fill="#10b981"],
+#q-visual svg text[fill="#5eead4"],
+#q-visual svg text[fill="#2dd4bf"],
+#svg-zoom-stage svg text[fill="#6ee7b7"],
+#svg-zoom-stage svg text[fill="#34d399"],
+#svg-zoom-stage svg text[fill="#10b981"],
+#svg-zoom-stage svg text[fill="#5eead4"],
+#svg-zoom-stage svg text[fill="#2dd4bf"] {
+  fill: #065f46 !important;
+}
+
+#q-visual svg line[stroke="#475569"],
+#q-visual svg rect[stroke="#475569"],
+#svg-zoom-stage svg line[stroke="#475569"],
+#svg-zoom-stage svg rect[stroke="#475569"] {
+  stroke: #94a3b8 !important;
+}
+
+#q-visual svg rect[fill="#1e293b"],
+#svg-zoom-stage svg rect[fill="#1e293b"] {
+  fill: #e2e8f0 !important;
+}
+
+/* Stacked Fractions & Mathematical Expressions */
+.math-expr {
+  font-variant-numeric: tabular-nums;
+}
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.2rem;
+  font-size: 0.92em;
+  line-height: 1.05;
+  font-weight: 800;
+}
+
+.frac > span:first-child {
+  border-bottom: 2px solid currentColor;
+  padding: 0 0.28rem 0.1rem;
+}
+
+.frac > span:last-child {
+  padding: 0.1rem 0.28rem 0;
+}
+
+/* Active Skill / Paper Filter Pill States */
+.tier-active-all {
+  background: linear-gradient(135deg, #0d9488, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.tier-active-found {
+  background: linear-gradient(135deg, #059669, #0d9488);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+}
+
+.tier-active-core {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+}
+
+.tier-active-higher {
+  background: linear-gradient(135deg, #1d4ed8, #0369a1);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+}
+
+/* Rusty / Decayed Progress Strip */
+.rust-bar {
+  background: repeating-linear-gradient(
+    -45deg,
+    #f97316,
+    #f97316 5px,
+    #ea580c 5px,
+    #ea580c 10px
+  );
+}
+
+/* Mastered 10/10 Small Step Card & Modal Glow */
+@keyframes goldShimmer {
+  0%, 100% {
+    box-shadow: 0 8px 22px -6px rgba(245, 158, 11, 0.22), 0 0 0 1px rgba(245, 158, 11, 0.45);
+  }
+  50% {
+    box-shadow: 0 10px 26px -4px rgba(245, 158, 11, 0.36), 0 0 0 1.5px rgba(217, 119, 6, 0.65);
+  }
+}
+
+.quest-card-mastered {
+  background: linear-gradient(145deg, rgba(255, 251, 235, 0.98), rgba(254, 243, 199, 0.92)) !important;
+  border-color: rgba(245, 158, 11, 0.65) !important;
+  animation: goldShimmer 3.8s ease-in-out infinite;
+}
+
+.quest-card-mastered:hover {
+  border-color: #d97706 !important;
+}
+
+.modal-mastered-glow {
+  box-shadow: 0 0 42px rgba(245, 158, 11, 0.25), 0 24px 60px rgba(15, 23, 42, 0.28) !important;
+}
+
+/* ==========================================================================
+   LARGE BOSS ARENA MODAL & FIGHT ANIMATIONS
+   ========================================================================== */
+#quest-modal-panel.boss-mode {
+  max-width: 76rem;
+  width: 96vw;
+  min-height: 86vh;
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#quest-modal-panel.boss-mode #q-active-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+#quest-modal-panel.boss-mode #q-question-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+}
+
+@media (max-width: 960px) {
+  #quest-modal-panel.boss-mode #q-active-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes arenaIdleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.arena-idle {
+  animation: arenaIdleBob 2.4s ease-in-out infinite;
+}
+
+@keyframes bossScreenShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-10px, 4px); }
+  40% { transform: translate(10px, -4px); }
+  60% { transform: translate(-7px, -2px); }
+  80% { transform: translate(7px, 2px); }
+}
+
+@keyframes playerAttackLunge {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(74px) scale(1.12); }
+  72% { transform: translateX(-8px) scale(0.98); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes bossHitRecoil {
+  0% { transform: translateX(0) scale(1); filter: brightness(1); }
+  25% { transform: translateX(26px) scale(0.94); filter: brightness(1.65) saturate(1.5); }
+  60% { transform: translateX(-8px) scale(1.03); }
+  100% { transform: translateX(0) scale(1); filter: brightness(1); }
+}
+
+@keyframes bossAttackLunge {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(-74px) scale(1.12); }
+  72% { transform: translateX(8px) scale(0.98); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes playerHitFlinch {
+  0%, 100% { transform: translateX(0) scale(1); filter: brightness(1); }
+  28% { transform: translateX(-24px) scale(0.95); filter: brightness(1.55) hue-rotate(-20deg); }
+  65% { transform: translateX(8px); }
+}
+
+@keyframes dmgFloatUp {
+  0% { opacity: 1; transform: translate(-50%, 6px) scale(0.8); }
+  45% { opacity: 1; transform: translate(-50%, -26px) scale(1.22); }
+  100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+}
+
+.animate-boss-shake {
+  animation: bossScreenShake 0.4s ease-in-out;
+}
+
+.animate-player-lunge {
+  animation: playerAttackLunge 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-boss-recoil {
+  animation: bossHitRecoil 0.48s ease-out;
+}
+
+.animate-boss-lunge {
+  animation: bossAttackLunge 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-player-flinch {
+  animation: playerHitFlinch 0.46s ease-out;
+}
+
+#arena-boss-avatar.mirror-boss svg,
+#arena-boss-avatar.mirror-boss img {
+  transform: scaleX(-1);
+}
+
+.arena-dmg-pop {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  font-size: 1.75rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  animation: dmgFloatUp 0.85s ease-out forwards;
+}
+
+.boss-hit-burst {
+  position: absolute;
+  animation: dmgFloatUp 0.65s ease-out forwards;
+}
+
+/* Worked Solution Step Badges */
+.mark-badge-m1 {
+  display: inline-block;
+  border-radius: 0.375rem;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.1rem 0.45rem;
+  margin-right: 0.4rem;
+}
+
+.mark-badge-a1 {
+  display: inline-block;
+  border-radius: 0.375rem;
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.1rem 0.45rem;
+  margin-right: 0.4rem;
+}
+
+/* Interactive SVG Wrapper */
+.svg-interactive-wrap {
+  position: relative;
+  cursor: zoom-in;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.svg-interactive-wrap:hover {
+  transform: scale(1.01);
+}
+
+.svg-interactive-wrap.hint-highlight {
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.7), 0 8px 20px rgba(245, 158, 11, 0.15);
+  border-radius: 0.85rem;
+}
+
+/* Keypad & Calculator Active Toggle State */
+#toggle-keypad-btn.active,
+#toggle-calc-btn.active {
+  background: #0d9488;
+  color: #ffffff;
+  border-color: #0f766e;
+}
+
+/* ==========================================================================
+   DARK MODE OVERRIDES (TOGGLED VIA html.dark-mode)
+   ========================================================================== */
+html.dark-mode body {
+  background-color: #020617;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(20, 184, 166, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.13), transparent 38%),
+    radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.08), transparent 45%);
+  color: #f1f5f9;
+}
+
+html.dark-mode .glass-panel {
+  background: rgba(15, 23, 42, 0.86);
+  border-color: rgba(51, 65, 85, 0.85);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+}
+
+html.dark-mode header {
+  background-color: rgba(2, 6, 23, 0.88) !important;
+  border-color: #1e293b !important;
+}
+
+html.dark-mode .bg-white,
+html.dark-mode .bg-white\/95,
+html.dark-mode .bg-white\/90,
+html.dark-mode .bg-white\/80 {
+  background-color: #0f172a !important;
+}
+
+html.dark-mode .bg-slate-50,
+html.dark-mode .bg-slate-100 {
+  background-color: #1e293b !important;
+}
+
+html.dark-mode .bg-slate-200 {
+  background-color: #334155 !important;
+}
+
+html.dark-mode .hover\:bg-slate-50:hover,
+html.dark-mode .hover\:bg-slate-100:hover,
+html.dark-mode .hover\:bg-slate-200:hover,
+html.dark-mode .hover\:bg-slate-300:hover {
+  background-color: #334155 !important;
+}
+
+html.dark-mode .border-slate-200,
+html.dark-mode .border-slate-300 {
+  border-color: #334155 !important;
+}
+
+html.dark-mode .ring-slate-200,
+html.dark-mode .ring-slate-300 {
+  --tw-ring-color: #334155 !important;
+}
+
+html.dark-mode .text-slate-950,
+html.dark-mode .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+html.dark-mode .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+html.dark-mode .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark-mode .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+html.dark-mode .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark-mode .hover\:text-slate-900:hover {
+  color: #ffffff !important;
+}
+
+html.dark-mode .bg-teal-50,
+html.dark-mode .bg-teal-100 {
+  background-color: rgba(13, 148, 136, 0.22) !important;
+}
+html.dark-mode .text-teal-900,
+html.dark-mode .text-teal-800,
+html.dark-mode .text-teal-700 {
+  color: #5eead4 !important;
+}
+html.dark-mode .ring-teal-300,
+html.dark-mode .ring-teal-400 {
+  --tw-ring-color: rgba(45, 212, 191, 0.45) !important;
+}
+
+html.dark-mode .bg-sky-50,
+html.dark-mode .bg-sky-100 {
+  background-color: rgba(2, 132, 199, 0.22) !important;
+}
+html.dark-mode .text-sky-900,
+html.dark-mode .text-sky-800,
+html.dark-mode .text-sky-700 {
+  color: #7dd3fc !important;
+}
+html.dark-mode .ring-sky-300,
+html.dark-mode .ring-sky-400 {
+  --tw-ring-color: rgba(56, 189, 248, 0.45) !important;
+}
+
+html.dark-mode .bg-blue-50,
+html.dark-mode .bg-blue-100 {
+  background-color: rgba(37, 99, 235, 0.24) !important;
+}
+html.dark-mode .text-blue-900,
+html.dark-mode .text-blue-800,
+html.dark-mode .text-blue-700 {
+  color: #93c5fd !important;
+}
+html.dark-mode .ring-blue-300,
+html.dark-mode .ring-blue-400 {
+  --tw-ring-color: rgba(96, 165, 250, 0.45) !important;
+}
+
+html.dark-mode .bg-indigo-50,
+html.dark-mode .bg-indigo-100 {
+  background-color: rgba(79, 70, 229, 0.24) !important;
+}
+html.dark-mode .text-indigo-950,
+html.dark-mode .text-indigo-900,
+html.dark-mode .text-indigo-800,
+html.dark-mode .text-indigo-700 {
+  color: #c7d2fe !important;
+}
+
+html.dark-mode .bg-amber-50,
+html.dark-mode .bg-amber-50\/40,
+html.dark-mode .bg-amber-50\/60,
+html.dark-mode .bg-amber-100,
+html.dark-mode .bg-amber-200 {
+  background-color: rgba(217, 119, 6, 0.22) !important;
+}
+html.dark-mode .text-amber-950,
+html.dark-mode .text-amber-900,
+html.dark-mode .text-amber-800,
+html.dark-mode .text-amber-700 {
+  color: #fcd34d !important;
+}
+html.dark-mode .ring-amber-300,
+html.dark-mode .ring-amber-400,
+html.dark-mode .border-amber-300,
+html.dark-mode .border-amber-400 {
+  --tw-ring-color: rgba(251, 191, 36, 0.45) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+}
+
+html.dark-mode .bg-rose-50,
+html.dark-mode .bg-rose-100 {
+  background-color: rgba(225, 29, 72, 0.22) !important;
+}
+html.dark-mode .text-rose-950,
+html.dark-mode .text-rose-900,
+html.dark-mode .text-rose-800,
+html.dark-mode .text-rose-700 {
+  color: #fda4af !important;
+}
+html.dark-mode .ring-rose-300,
+html.dark-mode .ring-rose-400,
+html.dark-mode .border-rose-200,
+html.dark-mode .border-rose-300 {
+  --tw-ring-color: rgba(251, 113, 133, 0.45) !important;
+  border-color: rgba(251, 113, 133, 0.45) !important;
+}
+
+html.dark-mode .bg-emerald-50,
+html.dark-mode .bg-emerald-100 {
+  background-color: rgba(5, 150, 105, 0.22) !important;
+}
+html.dark-mode .text-emerald-950,
+html.dark-mode .text-emerald-900,
+html.dark-mode .text-emerald-800,
+html.dark-mode .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+html.dark-mode .ring-emerald-300,
+html.dark-mode .border-emerald-500 {
+  --tw-ring-color: rgba(52, 211, 153, 0.45) !important;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+}
+
+html.dark-mode .bg-purple-50,
+html.dark-mode .bg-purple-50\/40,
+html.dark-mode .bg-purple-50\/70,
+html.dark-mode .bg-purple-100,
+html.dark-mode .bg-purple-200,
+html.dark-mode .bg-violet-100 {
+  background-color: rgba(126, 34, 206, 0.26) !important;
+}
+html.dark-mode .text-purple-950,
+html.dark-mode .text-purple-900,
+html.dark-mode .text-purple-800,
+html.dark-mode .text-purple-700,
+html.dark-mode .text-violet-900 {
+  color: #e9d5ff !important;
+}
+html.dark-mode .border-purple-300,
+html.dark-mode .border-purple-400,
+html.dark-mode .border-purple-500,
+html.dark-mode .ring-violet-300,
+html.dark-mode .ring-purple-300,
+html.dark-mode .ring-purple-400 {
+  --tw-ring-color: rgba(192, 132, 252, 0.5) !important;
+  border-color: rgba(192, 132, 252, 0.5) !important;
+}
+
+html.dark-mode .bg-fuchsia-100,
+html.dark-mode .bg-fuchsia-200 {
+  background-color: rgba(192, 38, 211, 0.28) !important;
+}
+html.dark-mode .text-fuchsia-950,
+html.dark-mode .text-fuchsia-900 {
+  color: #f5d0fe !important;
+}
+html.dark-mode .border-fuchsia-400 {
+  border-color: rgba(232, 121, 249, 0.55) !important;
+}
+
+html.dark-mode .bg-orange-50,
+html.dark-mode .bg-orange-100 {
+  background-color: rgba(234, 88, 12, 0.22) !important;
+}
+html.dark-mode .text-orange-900,
+html.dark-mode .text-orange-800,
+html.dark-mode .text-orange-700,
+html.dark-mode .text-orange-600 {
+  color: #fdba74 !important;
+}
+html.dark-mode .ring-orange-300 {
+  --tw-ring-color: rgba(251, 146, 60, 0.45) !important;
+}
+
+html.dark-mode .quest-card-mastered,
+html.dark-mode .mental-card-gold {
+  background: linear-gradient(145deg, rgba(69, 26, 3, 0.65), rgba(30, 41, 59, 0.92)) !important;
+  border-color: rgba(245, 158, 11, 0.55) !important;
+}
+
+html.dark-mode .from-rose-50,
+html.dark-mode .from-amber-50,
+html.dark-mode .from-amber-50\/60,
+html.dark-mode .from-purple-50\/70,
+html.dark-mode .from-fuchsia-50,
+html.dark-mode .from-indigo-50 {
+  --tw-gradient-from: rgba(30, 41, 59, 0.95) var(--tw-gradient-from-position) !important;
+}
+html.dark-mode .via-white,
+html.dark-mode .via-yellow-50 {
+  --tw-gradient-via: rgba(15, 23, 42, 0.95) var(--tw-gradient-via-position) !important;
+}
+html.dark-mode .to-purple-50,
+html.dark-mode .to-indigo-50\/70,
+html.dark-mode .to-orange-50\/40,
+html.dark-mode .to-sky-50,
+html.dark-mode .to-emerald-50,
+html.dark-mode .to-amber-100,
+html.dark-mode .to-teal-50 {
+  --tw-gradient-to: rgba(15, 23, 42, 0.95) var(--tw-gradient-to-position) !important;
+}
+
+html.dark-mode input[type="search"],
+html.dark-mode input[type="text"],
+html.dark-mode select,
+html.dark-mode textarea {
+  background-color: #020617 !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+html.dark-mode .mark-badge-m1 {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+html.dark-mode .mark-badge-a1 {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+html.dark-mode #q-visual svg text[fill="#0f172a"],
+html.dark-mode #svg-zoom-stage svg text[fill="#0f172a"] {
+  fill: #f1f5f9 !important;
+}
+
+html.dark-mode #q-visual svg text[fill="#334155"],
+html.dark-mode #svg-zoom-stage svg text[fill="#334155"] {
+  fill: #cbd5e1 !important;
+}
+
+html.dark-mode #q-visual svg text[fill="#065f46"],
+html.dark-mode #svg-zoom-stage svg text[fill="#065f46"] {
+  fill: #34d399 !important;
+}
+
+html.dark-mode #q-visual svg rect[fill="#e2e8f0"],
+html.dark-mode #svg-zoom-stage svg rect[fill="#e2e8f0"] {
+  fill: #1e293b !important;
+}
+
+html.dark-mode .bg-cyan-50,
+html.dark-mode .bg-cyan-50\/40,
+html.dark-mode .bg-cyan-50\/70,
+html.dark-mode .bg-cyan-100,
+html.dark-mode .bg-cyan-200 {
+  background-color: rgba(8, 145, 178, 0.24) !important;
+}
+html.dark-mode .text-cyan-950,
+html.dark-mode .text-cyan-900,
+html.dark-mode .text-cyan-800,
+html.dark-mode .text-cyan-700 {
+  color: #a5f3fc !important;
+}
+html.dark-mode .border-cyan-300,
+html.dark-mode .border-cyan-400,
+html.dark-mode .border-cyan-500,
+html.dark-mode .ring-cyan-300,
+html.dark-mode .ring-cyan-400 {
+  --tw-ring-color: rgba(34, 211, 238, 0.5) !important;
+  border-color: rgba(34, 211, 238, 0.5) !important;
+}
+html.dark-mode .from-cyan-50\/70 {
+  --tw-gradient-from: rgba(30, 41, 59, 0.95) var(--tw-gradient-from-position) !important;
+}
+html.dark-mode .to-teal-50\/70 {
+  --tw-gradient-to: rgba(15, 23, 42, 0.95) var(--tw-gradient-to-position) !important;
+}
+
+/* ==========================================================================
+   PROGRESSIVE BOSS MASTERY AVATAR FRAMES (1–6 Bosses + Mythic Prestige)
+   ========================================================================== */
+.boss-frame-1 {
+  box-shadow: 0 0 0 3px #14b8a6, 0 10px 24px rgba(20, 184, 166, 0.35);
+}
+.boss-frame-2 {
+  box-shadow: 0 0 0 3px #10b981, 0 10px 26px rgba(16, 185, 129, 0.42);
+}
+.boss-frame-3 {
+  box-shadow: 0 0 0 3.5px #3b82f6, 0 12px 28px rgba(59, 130, 246, 0.48);
+}
+.boss-frame-4 {
+  box-shadow: 0 0 0 4px #8b5cf6, 0 12px 30px rgba(139, 92, 246, 0.52);
+}
+.boss-frame-5 {
+  box-shadow: 0 0 0 4px #f43f5e, 0 14px 32px rgba(244, 63, 94, 0.55);
+}
+.boss-frame-6 {
+  box-shadow: 0 0 0 4.5px #f59e0b, 0 0 28px rgba(245, 158, 11, 0.65);
+}
+
+@keyframes mythicFramePulse {
+  0%, 100% { box-shadow: 0 0 0 4.5px #f59e0b, 0 0 26px rgba(168, 85, 247, 0.65); }
+  50%      { box-shadow: 0 0 0 5px #a855f7, 0 0 34px rgba(245, 158, 11, 0.78); }
+}
+.boss-frame-mythic {
+  animation: mythicFramePulse 3s ease-in-out infinite;
+}
